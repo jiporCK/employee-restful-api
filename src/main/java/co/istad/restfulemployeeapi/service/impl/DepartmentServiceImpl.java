@@ -7,8 +7,10 @@ import co.istad.restfulemployeeapi.mapper.DepartmentMapper;
 import co.istad.restfulemployeeapi.repository.DepartmentRepository;
 import co.istad.restfulemployeeapi.service.DepartmentService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -38,5 +40,23 @@ public class DepartmentServiceImpl implements DepartmentService {
         return departmentMapper.toResponse(department);
     }
 
+    @Override
+    public void updateStatusById(String id, Boolean isActive) {
 
+        Department department = departmentRepository.findById(id)
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Department has not been found"
+                        )
+                );
+        department.setIsActive(Boolean.FALSE);
+        department.getEmployees()
+                .forEach(
+                        emp -> emp.setIsActive(Boolean.FALSE)
+                );
+
+        departmentRepository.save(department);
+
+    }
 }

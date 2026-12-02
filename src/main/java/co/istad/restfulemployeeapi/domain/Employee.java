@@ -27,6 +27,8 @@ public class Employee {
     @Column(length = 150)
     private String email;
 
+    private String profileUrl;
+
     @Column(precision = 10, scale = 2)
     private BigDecimal salary;
 

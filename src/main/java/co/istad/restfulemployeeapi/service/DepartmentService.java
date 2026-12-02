@@ -13,4 +13,7 @@ public interface DepartmentService {
             CreateDepartmentRequest request
     );
 
+    void updateStatusById(String id, Boolean isActive);
+
+
 }

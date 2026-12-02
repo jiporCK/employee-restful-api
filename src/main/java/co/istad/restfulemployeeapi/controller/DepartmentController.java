@@ -27,4 +27,15 @@ public class DepartmentController {
             ) {
         return departmentService.createDepartment(request);
     }
+
+    @PutMapping("/{id}/status")
+    public void updateDepartmentStatus(
+            @PathVariable String id,
+            @RequestParam Boolean isActive
+    ) {
+
+        departmentService.updateStatusById(id, isActive);
+
+    }
+
 }

@@ -19,6 +19,8 @@ public record EmployeeResponse(
 
     Boolean isActive,
 
+    String profileUrl,
+
     DepartmentResponse department,
 
     String departmentId
