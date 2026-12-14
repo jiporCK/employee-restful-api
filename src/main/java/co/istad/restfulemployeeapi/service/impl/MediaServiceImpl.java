@@ -13,6 +13,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -107,6 +109,23 @@ public class MediaServiceImpl implements MediaService {
                     "Unable to get media"
             );
         }
+
+    }
+
+    @Override
+    public List<MediaResponse> uploadMultiple(List<MultipartFile> files) {
+
+        List<MediaResponse> mediaResponses = new ArrayList<>();
+
+        files.forEach(
+                file -> {
+                    mediaResponses.add(
+                            this.uploadSingle(file)
+                    );
+                }
+        );
+
+        return mediaResponses;
 
     }
 

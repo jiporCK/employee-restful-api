@@ -11,6 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -19,6 +20,19 @@ import java.util.List;
 public class EmployeeController {
 
     private final EmployeeService service;
+
+    @GetMapping("/search")
+    public PageResponse<EmployeeResponse> findActiveHighEarners(
+
+            @RequestParam("salary") BigDecimal salary, // /search?salary=1500
+            @RequestParam(defaultValue = "0", required = false) int page,
+            @RequestParam(defaultValue = "8", required = false) int size
+
+            ) {
+
+        return service.findActiveHighEarners(salary, page, size);
+
+    }
 
     @GetMapping
     public PageResponse<EmployeeResponse> getAllEmployees(
