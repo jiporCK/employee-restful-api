@@ -1,0 +1,81 @@
+volumes:
+  kcpg_vol:
+
+#networks:
+#  kc_net:
+
+services:
+  # PostgreSQL
+  db-kcpg:
+#    image: postgres:19-alpine
+    image: postgres:17.5-bullseye
+    container_name: db-kcpg
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: db_keycloak
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5400:5432"
+      # PROD: Remove ports mapping
+    volumes:
+      - kcpg_vol:/var/lib/postgresql/data
+#    networks:
+#      - kc_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d db_keycloak"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Keycloak
+  kc:
+    image: quay.io/keycloak/keycloak:26.8.3
+    container_name: kc
+    restart: unless-stopped
+    depends_on:
+      db-kcpg:
+        condition: service_healthy
+
+    environment:
+      # DATABASE CONFIGURATION
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db-kcpg:5432/db_keycloak
+      KC_DB_USERNAME: postgres
+      KC_DB_PASSWORD: ${DB_PASSWORD}
+
+      # ADMIN CONFIGURATION
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_ADMIN_USERNAME:-kcadmin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:-qwer}
+
+      # HOSTNAME CONFIGURATION
+      KC_HOSTNAME: localhost
+      KC_HOSTNAME_STRICT: "false"
+
+      # PROD:
+      # KC_HOSTNAME: https://auth.example.com
+      # KC_HOSTNAME_STRICT: "true"
+      # KC_PROXY_HEADERS: xforwarded
+
+      # HTTP CONFIGURATION
+      KC_HTTP_ENABLED: "true"
+
+      # PROD:
+      # KC_HTTP_ENABLED: "true"  # When using HTTPS reverse proxy
+      # Configure TLS at the reverse proxy.
+
+    ports:
+      - "8888:8080"
+      # PROD: Remove this mapping and expose Keycloak only
+      # through the reverse proxy.
+
+    volumes:
+      - ./keycloak/themes:/opt/keycloak/themes
+      # PROD: Mount custom themes as required.
+
+#    networks:
+#      - kc_net
+
+    command: ["start-dev"]
+    # PROD: ["start", "--optimized"]
+    # Build the optimized Keycloak image using kc.sh build first.

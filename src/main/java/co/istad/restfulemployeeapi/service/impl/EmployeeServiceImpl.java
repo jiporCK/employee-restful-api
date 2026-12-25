@@ -112,6 +112,15 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public void deleteEmployeeById(String id) {
 
+        if (!employeeRepository.existsById(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Employee Not found"
+            );
+        }
+
+        employeeRepository.deleteById(id);
+
     }
 
     @Transactional

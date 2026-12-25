@@ -1,6 +1,7 @@
 package co.istad.restfulemployeeapi.domain;
 
 
+import co.istad.restfulemployeeapi.domain.audit.Auditable;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -24,7 +25,7 @@ import java.util.List;
                 and e.salary > :salary
                 """
 )
-public class Employee {
+public class Employee extends Auditable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

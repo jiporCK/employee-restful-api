@@ -69,5 +69,11 @@ public class EmployeeController {
         return service.bulkCreate(createRequest);
     }
 
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteEmployeeById(@PathVariable String id) {
+        service.deleteEmployeeById(id);
+    }
+
 
 }
